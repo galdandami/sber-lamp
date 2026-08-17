@@ -1,0 +1,17 @@
+# Токены авторизации Сбера — НЕ ЗАЛИВАТЬ
+tokens.json
+csafront_tokens.json
+companion_tokens.json
+pending_login.json
+redirect_captured.txt
+
+# Логи и локальный кеш
+hotkey.log
+brightness_cache.txt
+
+# Персональные настройки (имя устройства)
+config.json
+
+# Python
+__pycache__/
+*.pyc
