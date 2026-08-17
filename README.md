@@ -1,72 +1,72 @@
 # sber-lamp
 
-Управление лампами «Салют Умный дом» (Sber) с компьютера: хоткеи, CLI, авторизация.
+Control your Sber Salyut smart-home lamps from a PC: CLI, hotkeys, authorization.
 
-## Возможности
+## Features
 
-- **CLI**: включить/выключить/переключить лампу, показать состояние, изменить яркость
-- **Горячие клавиши (AutoHotkey)**:
-  - `F10` — переключение лампы (вкл/выкл)
-  - `Alt+1`..`Alt+9` — яркость 10%..90%
-  - `Alt+0` — яркость 100%
-- **Авторизация** двумя путями:
-  - SMS-код (CSAFront API) — `login.py sms` / `login.py verify`
-  - Сбер ID в браузере (OAuth2 + PKCE) — `login.py gen` / `login.py complete`
-- **Устойчивость к нестабильной сети**: кеш companion-токена, ретраи, жёсткий лимит времени на команду
-- `aiosber/` — портированная на Python/asyncio библиотека для API умного дома Сбера (REST + WS)
+- **CLI**: turn the lamp on/off/toggle, show state, set brightness
+- **Hotkeys (AutoHotkey)**:
+  - `F10` — toggle lamp (on/off)
+  - `Alt+1`..`Alt+9` — brightness 10%..90%
+  - `Alt+0` — brightness 100%
+- **Two authorization paths**:
+  - SMS code (CSAFront API) — `login.py sms` / `login.py verify`
+  - Sber ID in browser (OAuth2 + PKCE) — `login.py gen` / `login.py complete`
+- **Resilient to flaky networks**: companion token cache, retries, hard per-command timeout
+- `aiosber/` — Python/asyncio library for the Sber smart home API (REST + WS), ported from open-source work
 
-## Установка
+## Install
 
 ```bash
 pip install httpx
 ```
 
-## Авторизация
+## Authorization
 
-Путь 1 — SMS (без браузера):
-
-```bash
-python login.py sms 7XXXXXXXXXX   # отправить SMS на номер
-python login.py verify 123456     # ввести код из SMS
-```
-
-Если Сбер запросит дополнительный фактор — придёт OTP на email, введите его той же командой.
-
-Путь 2 — Сбер ID в браузере:
+Path 1 — SMS (no browser):
 
 ```bash
-python login.py gen               # откроется ссылка
-python login.py complete "companionapp://..."   # вставить redirect URL
+python login.py sms 7XXXXXXXXXX   # send SMS to phone
+python login.py verify 123456     # enter the code from SMS
 ```
 
-Токены сохраняются в локальные файлы (`tokens.json`, `csafront_tokens.json`, `companion_tokens.json`) — они в `.gitignore`, не попадают в репозиторий.
+If Sber asks for an extra factor, an OTP will be sent to your email — enter it with the same command.
 
-## Использование CLI
+Path 2 — Sber ID in browser:
 
 ```bash
-python lamp.py list                          # список устройств
-python lamp.py on [имя]                      # включить
-python lamp.py off [имя]                     # выключить
-python lamp.py toggle [имя]                  # переключить (по умолчанию)
-python lamp.py state [имя]                   # состояние
-python lamp.py brightness 40                 # яркость 40%
-python lamp.py dim +100 / dim -100           # относительная яркость (0..1000)
+python login.py gen               # opens the link
+python login.py complete "companionapp://..."   # paste the redirect URL
 ```
 
-Имя устройства по умолчанию берётся из `config.json` (`"device_name"`).
+Tokens are stored in local files (`tokens.json`, `csafront_tokens.json`, `companion_tokens.json`) — they are in `.gitignore` and never committed.
 
-## Горячие клавиши
+## CLI usage
 
-Запустить `lamp.ahk` (AutoHotkey v2), или добавить ярлык в автозагрузку:
+```bash
+python lamp.py list                          # list devices
+python lamp.py on [name]                     # turn on
+python lamp.py off [name]                    # turn off
+python lamp.py toggle [name]                 # toggle (default)
+python lamp.py state [name]                  # show state
+python lamp.py brightness 40                 # set brightness 40%
+python lamp.py dim +100 / dim -100           # relative brightness (0..1000)
+```
+
+The default device name is taken from `config.json` (`"device_name"`).
+
+## Hotkeys
+
+Run `lamp.ahk` (AutoHotkey v2), or add a shortcut to autostart:
 
 ```
-shell:startup → ярлык на autohotkey.exe lamp.ahk
+shell:startup → shortcut to autohotkey.exe lamp.ahk
 ```
 
-## Как это работает
+## How it works
 
-1. `login.py` получает токены Сбера (Sber ID OAuth или CSAFront SMS-OTP)
-2. `lamp.py` обменивает их на companion-токен (кешируется на диск) и шлёт команды в Gateway API Сбера (`gateway.iot.sberdevices.ru`)
-3. `lamp.ahk` дёргает `lamp.py` по горячим клавишам
+1. `login.py` obtains Sber tokens (Sber ID OAuth or CSAFront SMS-OTP)
+2. `lamp.py` exchanges them for a companion token (cached to disk) and sends commands to Sber's Gateway API (`gateway.iot.sberdevices.ru`)
+3. `lamp.ahk` invokes `lamp.py` via hotkeys
 
-Механика CSAFront SMS-флоу основана на открытом проекте [shuryak/sberdevices](https://github.com/shuryak/sberdevices) (MIT).
+The CSAFront SMS flow mechanics are based on the open-source project [shuryak/sberdevices](https://github.com/shuryak/sberdevices) (MIT).
